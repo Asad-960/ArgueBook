@@ -1,0 +1,107 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Comments
+{% endblock %}
+
+{% block main %}
+    <div class="comments_top">
+        <div class="userposted">
+            <img alt="pfp" src="{{post[0]['picture']}}" class="small_image">
+            <p>{{post[0]['user']}} posted on {{post[0]['time']}}</p>
+            <div class="userpost">
+                <p>{{post[0]['post']}}</p>
+                <div class="comments" style="display:flex;">
+                    <button type="submit" class="like" value="{{post[0]['postno']}}"><img src="static/like.svg" alt="like" style="width:20px;"></button>
+                    <form action="/comments" method="post">
+                        <button type="submit" class="comment" value="{{post[0]['postno']}}" name="comment"><img src="static/comment.svg" alt="comment" style="width:20px;"></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <p class="total-likes" id="{{post[0]['postno']}}">{{post[0]['like']}}</p>
+
+        <h3>Comments</h3>
+        <div class="comments-box" id="allcomments">
+            {% if comments %}
+                {% for comment in comments %}
+                    <img alt="pfp" src="{{comment['picture']}}" class="small_image">
+                    <p>{{comment['user']}} commented on {{comment['time']}}</p>
+                    <div class="userpost">
+                        <p>{{comment['comment']}}</p>
+
+                    </div>
+                    <hr>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+    <form class="form-container" id="commentbox">
+        <div id="message_form">
+            <input type="text" class="form-control" id="my_message" placeholder="Comment Now!" autocomplete="off" style="width:67vw;">
+        </div>
+        <div class="col-auto" style="margin-left:1%;">
+            <button type="submit" class="btn btn-primary mb-3" id="addcomment">Comment</button>
+        </div>
+    </form>
+{% endblock %}
+
+{% block script %}
+    <script>
+    // When server responses with all the information of comment add comment to html
+        sio.on('newcomment', (comment) => {
+            console.log(comment);
+            const outerdiv = document.createElement('div');
+            const innerdiv = document.createElement('div');
+            const time = document.createElement('p');
+            const text = document.createElement('p');
+            const line = document.createElement('hr');
+            const image = new Image();
+            image.src = comment['picture'];
+            image.className = "small_image"
+            innerdiv.className = "userpost";
+            time.textContent = comment['user'] + " commented on " + comment['time'];
+            text.textContent = comment['comment'];
+            outerdiv.appendChild(image);
+            outerdiv.appendChild(time);
+            innerdiv.appendChild(text);
+            outerdiv.appendChild(innerdiv);
+            outerdiv.appendChild(line);
+            const div = document.getElementById('allcomments');
+            div.appendChild(outerdiv)
+            console.log(comment);
+        });
+        const btn = document.getElementById('addcomment');
+    // If a comment is added then emit that comment to server
+        btn.addEventListener('click', (event) => {
+            event.preventDefault();
+            var text = document.getElementById('my_message');
+        // Came to know from gpt that jinja can also be used in js this way
+            const postno = "{{post[0]['postno']}}";
+            if (text.value != '') {
+                sio.emit('newcomment', {
+                    "text": text.value,
+                    "postno": postno
+                });
+            }
+            text.value = '';
+        });
+        const like = document.querySelectorAll('.like');
+    // If like is clicked then increment the like upon true response from server
+        for (let i = 0; i < like.length; i++) {
+            like[i].addEventListener('click', (event) => {
+                event.preventDefault();
+                const likes = document.getElementById(like[i].value);
+                sio.emit("newlike", {
+                    "likes": likes,
+                    "postno": like[i].value
+                }, (response) => {
+                    if (response == true) {
+                        likes.innerHTML++;
+                    }
+                });
+            });
+        }
+    </script>
+
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    People
+{% endblock %}
+
+{% block main %}
+    <div class="peoples-container">
+        {% for user in users %}
+            <div class="friends-container">
+                <p>{{user['name']}}</p>
+                <button type="submit" class="btn btn-primary mb-3" value="{{user['name']}}">Add friend</button>
+            </div>
+        {% endfor %}
+        {% if not users %}
+            <div class="friends-container" style="padding-left:25%;">
+                <h2 class="notusers">You Have Already Befriended All Users</h2>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block script %}
+    <script>
+        const btn = document.getElementsByClassName("btn btn-primary mb-3");
+    // Listen if request to anyone is sent
+        for (let i = 0; i < btn.length; i++) {
+            btn[i].addEventListener('click', (event) => {
+            // Prevent page from reloading
+                event.preventDefault();
+            // Emit the person name so server can update database
+                sio.emit('addfriend', btn[i].value, (response) => {
+                    if (response) {
+                        btn[i].disabled = true;
+                        btn[i].innerHTML = "Friend Request Sent";
+                        btn[i].style.backgroundColor = ' #00b33c';
+                    }
+                });
+            });
+        }
+    </script>
+
+{% endblock %}

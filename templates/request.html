@@ -1,0 +1,56 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Friend Request
+{% endblock %}
+
+{% block main %}
+    <div class="friendrequest">
+        {% if not requests %}
+            <div class="request-container" style="padding-left:25%;">
+                <h2 class="notusers">Ooops! You have no more friend requests</h2>
+            </div>
+        {% endif %}
+        {% for request in requests %}
+            <div id="{{request['friend']}}" class="request-container">
+                <p class="request">{{request['friend']}} Sent A Friend Request</p>
+                <button type="submit" class="btn btn-primary mb-3" value="{{request['friend']}}">Accept</button>
+                <button type="submit" class="btn btn-primary mb-3" value="{{request['friend']}}" style="margin-left:1%;">Decline</button>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}
+
+
+{% block script %}
+    <script>
+        let btn = document.querySelectorAll('.btn');
+    // Listen for button click
+        for (let i = 0; i < btn.length; i++) {
+            btn[i].addEventListener('click', (event) => {
+                event.preventDefault();
+                btn[i].disabled = true;
+                let action = btn[i].innerHTML;
+                let name = btn[i].value;
+            // if its accept then emit the name of requester to server's accept function
+                if (action == "Accept") {
+                    sio.emit('accept', name, (response) => {
+                        if (response == true) {
+                            const mydiv = document.getElementById(name);
+                            mydiv.remove();
+                        }
+                    });
+                }
+            // else send requester name to server's decline function
+                else {
+                    sio.emit('decline', btn[i].value, (response) => {
+                        if (response == true) {
+                            const mydiv = document.getElementById(name);
+                            mydiv.remove();
+                        }
+                    });
+                }
+            })
+        }
+    </script>
+{% endblock %}

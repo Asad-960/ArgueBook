@@ -1,0 +1,93 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Profile
+{% endblock %}
+
+{% block main %}
+    <div>
+        <div class="profilecontainer">
+            <div class="profilepicture">
+                <img class="pfp" id="userpfp" alt="pfp" src="{{picture}}">
+            <!--Loading icon from bootstrap-->
+                <div class="spinner-border" role="status" style="visibility:hidden" id="loading">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+            <p class="Username">{{user}}</p>
+            <div class="mb-0">
+                <input class="form-control " type="file" id="formFile" accept=".jpg, .png, .jpeg">
+            </div>
+            <div class="col-auto" style="padding-top:1%;">
+                <button type="submit" class="btn btn-primary mb-3" id="uploadbtn">Upload</button>
+            </div>
+        </div>
+
+        <div class="postscontainer">
+            {% for posts in feed %}
+                <div class="userposted">
+
+                    <img alt="pfp" src="{{picture}}" class="small_image">
+                    <p>{{posts['user']}} posted on {{posts['time']}}</p>
+
+                    <div class="userpost">
+                        <p>{{posts['post']}}</p>
+                        <div class="comments" style="display:flex;">
+                            <button type="submit" class="like" value="{{posts['postno']}}"><img src="static/like.svg" alt="like" style="width:20px;"></button>
+                            <form action="/comments" method="post">
+                                <button type="submit" class="comment" value="{{posts['postno']}}" name="comment"><img src="static/comment.svg" alt="comment" style="width:20px;"></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <p class="total-likes" id="{{posts['postno']}}">{{posts['like']}}</p>
+            {% endfor %}
+            {% if not feed %}
+                <div class="userposted">
+                    <div class="userpost" style="padding-left:36%;">
+                        <h2 class="notusers">You have not posted Yet!</h2>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block script %}
+    <script>
+        let upload = document.getElementById('uploadbtn');
+        let input = document.getElementById('formFile');
+    // Let async function trigger when a photo is uploaded
+        upload.addEventListener('click', async (event) => {
+
+        // Store the blob:url for image
+            const img = new Image();
+            img.src = URL.createObjectURL(input.files[0]);
+
+            if (input.value != '') {
+
+                upload.disabled = true;
+                let loading = document.getElementById('loading');
+            // Show loading icon
+                loading.style.visibility = "visible";
+                let pfp = document.getElementById('userpfp');
+
+                input.value = ''
+            // Get image content from the url
+            // gpt helped me figure out how to get image content from a url
+                const myvar = await fetch(img.src);
+                const blob = await myvar.blob();
+            // Emit image content to server
+                sio.emit('newpicture', blob, (imgsrc) => {
+                // Change profile picture
+                    pfp.src = imgsrc;
+
+                    upload.disabled = false;
+                // hide loading icon
+                    loading.style.visibility = "hidden";
+                });
+            }
+        })
+    </script>
+{% endblock %}

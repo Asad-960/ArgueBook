@@ -1,0 +1,116 @@
+{% extends 'layout.html' %}
+
+
+{% block title %}
+    Settings
+{% endblock %}
+
+
+{% block main %}
+    <div class="settings">
+        <form class="row g-3">
+            <div class="col-auto">
+                <input type="text" readonly class="form-control-plaintext" value="Username">
+            </div>
+            <div class="col-auto">
+                <input type="password" class="form-control" disabled id="inputPassword2" placeholder="{{user['name']}}">
+            </div>
+        </form><br>
+        <form class="row g-3">
+            <div class="col-auto">
+                <input type="text" readonly class="form-control-plaintext" value="Change username">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary mb-3" id="username">Change name</button>
+            </div>
+        </form>
+        <form class="row g-3">
+            <div class="col-auto">
+                <input type="text" readonly class="form-control-plaintext" value="Change password">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary mb-3" id="password">Change password</button>
+            </div>
+        </form>
+        <form class="row g-3">
+            <div class="col-auto">
+                <input type="text" readonly class="form-control-plaintext" value="Deactivate Account">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary mb-3" id="deactivate">Deactivate</button>
+            </div>
+        </form>
+        <form class="row g-3">
+            <div class="col-auto">
+                <input type="text" readonly class="form-control-plaintext" value="Logout">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary mb-3" id="logout">Logout</button>
+            </div>
+        </form>
+    </div>
+    <div class="changeinfo">
+        <form method="post">
+            <div id="username-form" hidden>
+                <div class="mb-3">
+                    <input autocomplete="off" autofocus class="form-control mx-auto w-auto" name="username" placeholder="New Username" type="text">
+                </div>
+                <div class="mb-3">
+                    <input class="form-control mx-auto w-auto" name="password" placeholder="Password" type="password">
+                </div>
+                <button class="btn btn-primary" type="submit">Change username</button>
+            </div>
+            <div id="password-form" hidden>
+                <div class="mb-3">
+                    <input class="form-control mx-auto w-auto" name="oldpassword" placeholder="Old Password" type="password">
+                </div>
+                <div class="mb-3">
+                    <input class="form-control mx-auto w-auto" name="newpassword" placeholder="New Password" type="password">
+                </div>
+                <div class="mb-3">
+                    <input class="form-control mx-auto w-auto" name="confirmation" placeholder="Confirm Password" type="password">
+                </div>
+                <button class="btn btn-primary" type="submit">Change Password</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}
+
+{% block script %}
+    <script>
+        const username = document.getElementById('username');
+        const password = document.getElementById('password');
+    // Show change username form when clicked
+        username.addEventListener('click', (event) => {
+        // prevent defalut behavior
+            event.preventDefault();
+            let psdform = document.getElementById('password-form');
+        // Ensure only username form is appearing
+            psdform.hidden = true;
+            document.getElementById('username-form').hidden = false;
+            username.disabled = true;
+            password.disabled = false;
+        });
+    // Show change password form when clicked
+        password.addEventListener('click', (event) => {
+        // prevent default behavior
+            event.preventDefault();
+            let nameform = document.getElementById('username-form');
+        // Ensure only password form is appearing
+            nameform.hidden = true;
+            document.getElementById('password-form').hidden = false;
+            password.disabled = true;
+            username.disabled = false;
+        });
+    // If deactivate button is clicked trigger server's deactivate function
+        document.getElementById('deactivate').addEventListener('click', (event) => {
+            alert("Your account is being deactivated")
+            sio.emit("deactivate");
+        });
+    // If logout button is clicked trigger server's logout function
+        document.getElementById('logout').addEventListener('click', (event) => {
+            sio.emit("logout");
+        });
+    </script>
+
+{% endblock %}

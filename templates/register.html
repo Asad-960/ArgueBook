@@ -1,0 +1,98 @@
+{% extends "layout.html" %} {% block title %} Register {% endblock %} {% block
+main %}
+<div class="loginWrapper">
+  <div class="Spacer">
+    <div class="form_container">
+      <h1>Get Started <span class="wavingHand">👋</span></h1>
+      <p>Register now! and become a part of us</p>
+      <form action="/register" method="post" class="formWrapper">
+        <label>Email</label>
+        <div class="inputWrapper">
+          <input
+            autocomplete="off"
+            name="username"
+            placeholder="Username"
+            type="text"
+            id="usr"
+          />
+        </div>
+        <label>Password</label>
+        <div class="inputWrapper">
+          <input name="password" placeholder="Password" type="password" />
+        </div>
+        <label>Confirm Password</label>
+        <div class="inputWrapper">
+          <input
+            name="confirmation"
+            placeholder="Confirm Password"
+            type="password"
+          />
+        </div>
+        <div class="proceed">
+          <button class="btn btn-primary" type="submit">Register</button>
+        </div>
+      </form>
+      <div class="seperator">
+        <div class="line"></div>
+        <p>Or</p>
+        <div class="line"></div>
+      </div>
+      <div class="social-login">
+        <button class="alternative">
+          <img src="../static/images/Google.svg" /> Sign up with Google
+        </button>
+        <button class="alternative">
+          <img src="../static/images/Facebook.svg" /> Sign up with Facebook
+        </button>
+      </div>
+      <div class="wannaRegister">
+        <p>Have an account? <a href="/login">Login</a></p>
+      </div>
+    </div>
+  </div>
+  <div class="imageWrapper">
+    <img
+      class="loginImage"
+      src="../static/images/loginart.jpg"
+      alt="Login Art"
+    />
+  </div>
+</div>
+
+<!--
+  <div class="data-container">
+    <form action="/register" method="post">
+      <div class="mb-3">
+        <input
+          autocomplete="off"
+          autofocus
+          class="form-control mx-auto w-auto"
+          name="username"
+          placeholder="Username"
+          type="text"
+        />
+      </div>
+      <div class="mb-3">
+        <input
+          class="form-control mx-auto w-auto"
+          name="password"
+          placeholder="Password"
+          type="password"
+        />
+      </div>
+      <div class="mb-3">
+        <input
+          class="form-control mx-auto w-auto"
+          name="confirmation"
+          placeholder="Confirm Password"
+          type="password"
+        />
+      </div>
+      <button class="btn btn-primary" type="submit" id="register_button">
+        Register
+      </button>
+    </form>
+  </div>
+  -->
+
+{% endblock %}

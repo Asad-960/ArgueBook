@@ -1,0 +1,13 @@
+{% extends 'layout.html' %}
+
+{% block title %}
+    Error
+{% endblock %}
+
+{% block main %}
+<!-- Show an error message -->
+    <div class="error">
+        <h3>{{error}}</h3>
+        <img alt="error" src="static/tom.png" class="meme">
+    </div>
+{% endblock %}

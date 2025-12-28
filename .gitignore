@@ -1,0 +1,26 @@
+# --- Python / Flask specific ---
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv
+env/
+venv/
+ENV/
+
+# --- Project specific ---
+# Ignoring the Flask session folder
+flask_session/
+
+# Ignoring the local database file (argue)
+# It is best practice to keep local data out of your repository
+argue
+*.db
+*.sqlite3
+
+.vscode/
+.idea/
+
+# --- OS specific ---
+.DS_Store
+Thumbs.db

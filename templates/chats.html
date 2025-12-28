@@ -1,0 +1,149 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Chats
+{% endblock %}
+
+{% block main %}
+    <div class="chats-container">
+        <div class="myfriends-container">
+            {% for name in names %}
+                <button type="submit" class="chats-btn" value="{{name['friendname']}}">
+                    {{name['friendname']}}
+                </button>
+            {% endfor %}
+        </div>
+        {% if not names %}
+            <div id="startchat">
+                <h2 class="notusers">You have no Friends</h2>
+            </div>
+
+        {% elif not friend %}
+            <div id="startchat">
+                <h2 class="notusers">Connect With Your Loved Ones Now</h2>
+            </div>
+        {% endif %}
+    </div>
+    <div class="chatbox" hidden id="chats_container">
+        <div id="messages">
+        </div>
+        <form class="form-container">
+            <div id="message_form">
+                <input type="text" class="form-control" id="my_message" placeholder="ENTER TEXT" autocomplete="off">
+            </div>
+            <div class="col-auto" style="margin-left:1%;">
+                <button type="submit" class="btn btn-primary mb-3" id="send_message">Message</button>
+            </div>
+        </form>
+    </div>
+    </div>
+{% endblock %}
+
+{% block script %}
+    <script>
+        let current_friend, name;
+        const user = document.querySelectorAll('.chats-btn');
+        for (let i = 0; i < user.length; i++) {
+        // If a users click then show all the chats with him
+            user[i].addEventListener('click', (event) => {
+                event.preventDefault();
+
+                if (current_friend != undefined) {
+                    user[current_friend].style.backgroundColor = "#0d6efd";
+                }
+                user[i].style.backgroundColor = "lightgreen";
+            // Get chats from server
+                sio.emit('startChat', user[i].value, (details) => {
+                    firstpage = document.getElementById('startchat');
+                    chatbox = document.getElementById('chats_container');
+                    current_friend = i;
+                    name = user[i].value;
+                    chats = document.getElementById('messages');
+                // Ensure that only the chat with friend appears
+                    if (firstpage) {
+                        firstpage.remove();
+                    } else if (chats) {
+                        chats.remove();
+                        const newdiv = document.createElement('div');
+                        newdiv.id = "messages";
+                        chatbox.appendChild(newdiv);
+                        chats = document.getElementById('messages');
+                    }
+                // Display all the message by appending it to html
+                    if (details != '') {
+                        for (let messages of details) {
+                            const innerdiv = document.createElement('div');
+                            innerdiv.className = "userposted";
+                            const message = document.createElement('p');
+                            const breakline = document.createElement('br');
+                            const time = document.createElement('span');
+                            const image = new Image();
+                            time.className = "time";
+                            image.className = "small_image";
+                            image.alt = "profile";
+                            image.src = messages['picture'];
+                            message.textContent = messages['message'];
+                            time.textContent = messages['time'];
+                            chatbox.hidden = false;
+                            if (messages['user'] != user[i].value) {
+                                image.className = "right_image";
+                            }
+                            innerdiv.appendChild(image);
+                            innerdiv.appendChild(message);
+                            innerdiv.appendChild(breakline);
+                            innerdiv.appendChild(time);
+
+                            chats.appendChild(innerdiv);
+                        }
+
+                    } else {
+                    // If there are no messages than hide the chats_container
+                        chatbox.hidden = false;
+                    }
+                });
+
+
+            });
+        }
+        const btn = document.getElementById('send_message');
+    // If a message is sent then emit that message to server
+        btn.addEventListener('click', (event) => {
+            event.preventDefault();
+            const message = document.getElementById('my_message');
+            if (message.value) {
+
+                sio.emit('newMessage', {
+                    "friend": name,
+                    "message": message.value
+                })
+                message.value = '';
+            }
+        });
+    // When serves responds add the message to html
+        sio.on('new_message', (data) => {
+
+            chats = document.getElementById('messages');
+            const innerdiv = document.createElement('div');
+            const message = document.createElement('p');
+            innerdiv.className = "userposted";
+            const time = document.createElement('span');
+            const breakline = document.createElement('br');
+            const image = new Image();
+            image.className = "small_image"
+            image.alt = "profile";
+            image.src = data['picture'];
+            message.textContent = data['message'];
+            time.textContent = data['time'];
+            chatbox.hidden = false;
+            if (data['sender'] == "true") {
+                image.className = "right_image"
+            }
+            innerdiv.appendChild(image);
+            innerdiv.appendChild(message);
+            innerdiv.appendChild(breakline);
+            innerdiv.appendChild(time);
+            sendmessage = document.getElementById('message_form');
+            chats.appendChild(innerdiv);
+        })
+    </script>
+{% endblock %}

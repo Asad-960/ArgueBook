@@ -1,0 +1,90 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Feed
+{% endblock %}
+
+{% block main %}
+    <div>
+        <form id="my_form"><br>
+            <div>
+                <label for="exampleTextarea" class="form-label mt-5">Share what's on Your mind</label>
+                <textarea class="form-control" id="exampleTextarea" rows="4" data-gramm="false" style="height: 20vh;min-width:100%;"></textarea>
+            </div>
+            <br>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary mb-3" id="message">Argue</button>
+            </div>
+        </form>
+        {% for post in posts %}
+            <div class="userposted">
+                <img alt="pfp" src="{{post['picture']}}" class="small_image">
+                <p>{{post['user']}} posted on {{post['time']}}</p>
+                <div class="userpost">
+                    <p>{{post['post']}}</p>
+                    <div class="comments" style="display:flex;">
+                        <button type="submit" class="like" value="{{post['postno']}}"><img src="static/like.svg" alt="like" style="width:20px;"></button>
+                        <form action="/comments" method="post">
+                            <button type="submit" class="comment" value="{{post['postno']}}" name="comment"><img src="static/comment.svg" alt="comment" style="width:20px;"></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <p class="total-likes" id="{{post['postno']}}">{{post['like']}}</p>
+        {% endfor %}
+    </div>
+
+{% endblock %}
+
+{% block script %}
+    <script>
+    // When server emits back the post and necessary information with it than show the post on feed
+        sio.on("newpost", (post) => {
+            const outerdiv = document.createElement('div');
+            const innerdiv = document.createElement('div');
+
+            const image = new Image();
+            image.src = post[3];
+            image.className = "small_image"
+            outerdiv.className = "userposted";
+            innerdiv.className = "userpost";
+            var date = document.createElement('p');
+            var text = document.createElement('p');
+            var form = document.getElementById('my_form');
+            date.textContent = post[0] + " posted on " + post[2];
+            text.textContent = post[1];
+            outerdiv.appendChild(image);
+            outerdiv.appendChild(date);
+            innerdiv.appendChild(text);
+            outerdiv.appendChild(innerdiv);
+            form.parentNode.insertBefore(outerdiv, form.nextSibling);
+
+        });
+    // If user argues a post than send the message to server
+        const message = document.getElementById('message');
+        message.addEventListener('click', (event) => {
+            event.preventDefault();
+            textbox = document.getElementById('exampleTextarea');
+            let message = textbox.value;
+            sio.emit("newposts", message)
+            textbox.value = '';
+        });
+    // If like is clicked then increment the like upon true response from server
+        const like = document.querySelectorAll('.like');
+        for (let i = 0; i < like.length; i++) {
+            like[i].addEventListener('click', (event) => {
+                event.preventDefault();
+                const likes = document.getElementById(like[i].value);
+                sio.emit("newlike", {
+                    "likes": likes,
+                    "postno": like[i].value
+                }, (response) => {
+                    if (response == true) {
+                        likes.innerHTML++;
+                    }
+                });
+            });
+        }
+    </script>
+
+{% endblock %}
